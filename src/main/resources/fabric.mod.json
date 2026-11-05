@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "overdrive",
+  "version": "${version}",
+  "name": "Overdrive",
+  "description": "All-in-one performance add-on for Sodium and Iris: async occlusion culling for entities and block entities, shader shadow-pass culling, leaf culling, sign text and particle culling, entity tick culling, background FPS limiting, and a live performance dashboard inside Video Settings.",
+  "authors": [
+    "DRX Studios"
+  ],
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/overdrive"
+  },
+  "license": "MIT",
+  "icon": "assets/overdrive/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.drxstudios.overdrive.OverdriveClient"
+    ],
+    "sodium:config_api_user": [
+      "com.drxstudios.overdrive.gui.OverdriveSodiumPages"
+    ],
+    "modmenu": [
+      "com.drxstudios.overdrive.compat.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "overdrive.mixins.json"
+  ],
+  "depends": {
+    "minecraft": "26.3.x",
+    "fabricloader": ">=0.19.3",
+    "java": ">=25",
+    "sodium": ">=0.9.2",
+    "fabric-lifecycle-events-v1": "*",
+    "fabric-rendering-v1": "*"
+  },
+  "recommends": {
+    "iris": ">=1.11.6"
+  },
+  "suggests": {
+    "modmenu": "*"
+  },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modmenu.curseforge": "https://www.curseforge.com/minecraft/mc-mods/overdrive"
+      }
+    }
+  }
+}

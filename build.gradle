@@ -1,0 +1,86 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = "${project.mod_version}+mc${project.minecraft_version}"
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	maven {
+		name = 'CaffeineMC'
+		url = 'https://maven.caffeinemc.net/releases'
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	// Only the two small Fabric API modules Overdrive uses. They are embedded (jar-in-jar),
+	// so players do not need to install Fabric API separately. Sodium ships them too.
+	[
+		'fabric-api-base',
+		'fabric-lifecycle-events-v1',
+		'fabric-rendering-v1'
+	].each { name ->
+		def module = fabricApi.module(name, project.fabric_api_version)
+		implementation module
+		include module
+	}
+
+	// Sodium's public config API: adds Overdrive's pages to the Video Settings screen.
+	compileOnly "net.caffeinemc:sodium-fabric-api:${project.sodium_api_version}"
+	// Iris is reached through its public API by reflection, so there is no compile dependency.
+}
+
+loom {
+	mixin {
+		useLegacyMixinAp = false
+	}
+
+	runs {
+		named('client') {
+			client()
+			configName = 'Overdrive Client'
+			ideConfigGenerated(true)
+			runDir('run')
+		}
+	}
+}
+
+processResources {
+	def version = project.version
+	inputs.property 'version', version
+
+	filesMatching('fabric.mod.json') {
+		expand 'version': version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+// The Mod Menu interfaces under com/terraformersmc are compile-time stand-ins only.
+// The real ones come from Mod Menu at runtime, so they are never shipped.
+jar {
+	exclude 'com/terraformersmc/**'
+	from('LICENSE') {
+		rename { "${it}_overdrive" }
+	}
+}
+
+sourcesJar {
+	exclude 'com/terraformersmc/**'
+}
